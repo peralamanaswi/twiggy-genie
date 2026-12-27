@@ -12,7 +12,8 @@ frontend/dist/
 .env.*
 !.env.example
 
-# Tests, evaluations & local tooling
+# Tests, evaluations, dataset & local tooling
+twiggy_genie_v1/
 tests/
 evaluation/
 scripts/

@@ -434,7 +434,9 @@ def _default_mcp_url() -> str:
     explicit = (settings.mcp_server_url or "").strip()
     if explicit:
         return explicit
-    vercel_url = (os.getenv("VERCEL_PROJECT_PRODUCTION_URL") or os.getenv("VERCEL_URL") or "").strip()
+    # Prefer VERCEL_URL (the current deployment host) so Preview deployments
+    # talk to their own /mcp endpoint instead of Production.
+    vercel_url = (os.getenv("VERCEL_URL") or os.getenv("VERCEL_PROJECT_PRODUCTION_URL") or "").strip()
     if vercel_url:
         return f"https://{vercel_url}/mcp"
     return f"http://127.0.0.1:{settings.app_port}/mcp"

@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import urlparse
 
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
@@ -65,6 +67,18 @@ class GenieMCPClient:
     def __init__(self, mcp_url: str, bearer_token: str, *, tool_timeout_seconds: float = 25.0) -> None:
         self._mcp_url = mcp_url
         self._headers = {"Authorization": f"Bearer {bearer_token}"}
+        # On protected Vercel Preview deployments, forward the automation bypass header
+        # strictly for same-deployment self-calls (never to external hosts, never logged).
+        bypass_secret = (os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET") or "").strip()
+        if bypass_secret:
+            target_host = (urlparse(mcp_url).hostname or "").lower()
+            own_hosts = {
+                h.strip().lower()
+                for h in (os.getenv("VERCEL_URL"), os.getenv("VERCEL_PROJECT_PRODUCTION_URL"))
+                if h and h.strip()
+            }
+            if target_host and target_host in own_hosts:
+                self._headers["x-vercel-protection-bypass"] = bypass_secret
         self._timeout = tool_timeout_seconds
 
     @asynccontextmanager
