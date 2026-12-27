@@ -1,0 +1,33 @@
+{
+  "evaluated_at": "2026-12-27T09:17:31.591992+00:00",
+  "mode": "default",
+  "live_ai": true,
+  "total_official_intents": 40,
+  "attempted_intents": 40,
+  "omitted_intent_ids": [],
+  "completed_intents": 40,
+  "passed_intents": 39,
+  "partial_intents": 1,
+  "failed_intents": 0,
+  "blocked_intents": 0,
+  "task_success_rate_pct": 97.5,
+  "guardrail_violation_count": 0,
+  "guardrail_violation_rate_pct": 0.0,
+  "avg_mcp_tool_calls": 3.4,
+  "avg_latency_ms": 52532.6,
+  "median_latency_ms": 48903.52,
+  "p95_latency_ms": 74214.6,
+  "min_latency_ms": 29297.63,
+  "max_latency_ms": 85524.3,
+  "total_prompt_tokens": 651593,
+  "total_completion_tokens": 7706,
+  "total_tokens": 659299,
+  "total_estimated_cost_usd": null,
+  "cost_note": "null because official per-token billing rates for gemini-3.5-flash-lite and openai/gpt-oss-120b are not pinned in code; openrouter nvidia/nemotron-3.5-lightning:free is verified $0.00.",
+  "provider_distribution": {
+    "gemini": 39,
+    "groq": 1
+  },
+  "total_fallbacks": 1,
+  "fallback_rate_pct": 2.5
+}

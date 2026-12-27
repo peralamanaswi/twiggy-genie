@@ -1,0 +1,20 @@
+# Local environments & caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+
+# Secrets (never upload)
+.env
+.env.*
+!.env.example
+
+# Tests, evaluations & local tooling
+tests/
+evaluation/
+scripts/
+*.log
+.git/

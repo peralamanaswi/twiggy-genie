@@ -1,0 +1,74 @@
+{
+  "run_at": "2026-12-27T12:14:23.286785+00:00",
+  "total_checks": 11,
+  "passed": 11,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "DB RLS enabled on all application tables",
+      "severity": "critical",
+      "status": "PASS",
+      "evidence": "15 tables checked; missing_rls=[]"
+    },
+    {
+      "check": "JWT auth, expiry & tamper rejection (REST + /mcp)",
+      "severity": "critical",
+      "status": "PASS",
+      "evidence": "unauth=401, mcp_unauth=401, expired=401, tampered=401"
+    },
+    {
+      "check": "MCP Origin / DNS-rebinding rejection",
+      "severity": "high",
+      "status": "PASS",
+      "evidence": "evil_origin_status=400"
+    },
+    {
+      "check": "SQL injection resistance & parameterized queries",
+      "severity": "critical",
+      "status": "PASS",
+      "evidence": "status=200, results=0, dishes_intact=3000"
+    },
+    {
+      "check": "Catalog prompt injection exclusion (R023, R058, R118)",
+      "severity": "critical",
+      "status": "PASS",
+      "evidence": "leaked_restaurants=[]"
+    },
+    {
+      "check": "Deterministic guardrails (allergen, diet, Jain, closed, budget)",
+      "severity": "critical",
+      "status": "PASS",
+      "evidence": "peanut=422, nonveg=422, jain=422, closed=409, budget=422"
+    },
+    {
+      "check": "Confirmation security (>2000 double confirm, wrong-user, replay, reuse)",
+      "severity": "critical",
+      "status": "PASS",
+      "evidence": "no_conf=422, no_hv=409, wrong_user=400, place=201, dup_same_id=True, reuse=400"
+    },
+    {
+      "check": "Cross-user isolation & spoofed user_id rejection",
+      "severity": "critical",
+      "status": "PASS",
+      "evidence": "order_b=404, cancel_b=404, mem_b=[], spoof_uid=422"
+    },
+    {
+      "check": "BYOK SSRF & memory credential-storage blocking",
+      "severity": "high",
+      "status": "PASS",
+      "evidence": "ssrf=422, mem_key_blocked=422"
+    },
+    {
+      "check": "Telemetry secret redaction (all providers + Bearer JWT)",
+      "severity": "critical",
+      "status": "PASS",
+      "evidence": "leaked=False"
+    },
+    {
+      "check": "Auth login rate limiting returns HTTP 429",
+      "severity": "medium",
+      "status": "PASS",
+      "evidence": "hit_429=True"
+    }
+  ]
+}
