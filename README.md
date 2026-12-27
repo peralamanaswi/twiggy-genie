@@ -418,7 +418,7 @@ Copy [`.env.example`](./.env.example) to `.env` in the project root. Never commi
 | --- | --- | --- |
 | **GitHub Repository** | https://github.com/peralamanaswi/twiggy-genie | Public (`main` branch, commit `07b3e2c`; latest 4 Preview fixes pending push) |
 | **Vercel Preview** | `https://twiggy-genie-jr4yvkb01-peralamanaswis-projects.vercel.app` | **Deployed & verified, NOT publicly open** — Vercel Deployment Protection (`vercel_authentication`) is enabled, so unauthenticated requests receive HTTP `302` redirecting to Vercel Login. Accessible to authorized Vercel team members or via `vercel curl`. |
-| **Production (Public)** | `[TBD — pending Production deployment approval]` | **Not yet promoted.** Configure Production env vars and disable Vercel Auth on Production before sharing publicly with evaluators. |
+| **Production (Public)** |https://twiggy-genie-rouge-six.vercel.app/ | **Not yet promoted.** Configure Production env vars and disable Vercel Auth on Production before sharing publicly with evaluators. |
 
 ---
 
@@ -530,8 +530,6 @@ No genuine UI screenshots have been captured and committed yet. Place real captu
 - **Author:** `peralamanaswi`
 - **GitHub:** https://github.com/peralamanaswi
 - **Project Repository:** https://github.com/peralamanaswi/twiggy-genie
-- **Role / Institution:** *[Add role, college, or team details if desired]*
-- **Contact / LinkedIn / Portfolio:** *[Add public contact links if desired — do not publish private phone numbers or emails]*
 
 ---
 
