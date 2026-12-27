@@ -360,16 +360,21 @@ All orders, tracking transitions, and cancellations are **simulated** (no real r
 
 #### Option 1 — Register a New Account in the Web UI
 
-1. Open `/signup` on the running application (local `http://localhost:5173/signup` or the deployed URL).
+1. Open the signup page: https://twiggy-genie-rouge-six.vercel.app/signup
+
 2. Create an account using the registration form:
-   - **Email** (valid unique email address) and **Password** (minimum `8` characters)
-   - **Name** (optional) and **Delivery Address** (optional)
-   - **City** (`Bengaluru`, `Mumbai`, `Delhi`, `Hyderabad`, `Chennai`, or `Pune`)
-   - **Diet** (`veg`, `nonveg`, `jain`, or `eggetarian`)
-   - **Allergens** (optional multi-select: `peanut`, `tree_nut`, `dairy`, `gluten`, `soy`, `egg`, `shellfish`)
-   - **Default Budget** (optional positive integer in INR)
-3. Sign in anytime at `/login` using the email and password you registered.
-4. Once inside `/app`, test natural-language discovery, menu browsing, cart management, budget optimization, comparison, order preview, human-approved simulated order placement, tracking, and cancellation.
+   - **Email:** Valid, unique email address.
+   - **Password:** Minimum 8 characters.
+   - **Name:** Optional.
+   - **Delivery Address:** Required.
+   - **City:** `Bengaluru`, `Mumbai`, `Delhi`, `Hyderabad`, `Chennai`, or `Pune`.
+   - **Diet:** `veg`, `nonveg`, `jain`, or `eggetarian`.
+   - **Allergens:** Optional multi-select: `peanut`, `tree_nut`, `dairy`, `gluten`, `soy`, `egg`, `shellfish`.
+   - **Default Budget:** Optional positive integer in INR.
+
+3. Sign in anytime at https://twiggy-genie-rouge-six.vercel.app/login using your registered email and password.
+
+4. Once inside https://twiggy-genie-rouge-six.vercel.app/app, test natural-language discovery, menu browsing, cart management, budget optimization, comparison, order preview, human-approved simulated order placement, tracking, and cancellation.
 
 #### Option 2 — Create an Isolated Evaluation Token (API & MCP)
 
