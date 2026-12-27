@@ -34,15 +34,17 @@ An agentic AI-powered food discovery and ordering platform built with React, Vit
 6. [Architecture Design](#architecture-design)
 7. [How It Works](#how-it-works)
 8. [Installation Steps](#installation-steps)
-9. [Environment Variables (.env)](#environment-variables-env)
-10. [Demo Link](#demo-link)
-11. [Evaluations](#evaluations)
-12. [Challenges Overcome](#challenges-overcome)
-13. [Future Improvements](#future-improvements)
-14. [Screenshots](#screenshots)
-15. [Author Information](#author-information)
-16. [Project Structure](#project-structure)
-17. [License and Dataset Notice](#license-and-dataset-notice)
+9. [Demo Login & Testing](#demo-login--testing)
+10. [Environment Variables (.env)](#environment-variables-env)
+11. [Demo Link](#demo-link)
+12. [Evaluations](#evaluations)
+13. [Challenges Overcome](#challenges-overcome)
+14. [AI Usage Log](#ai-usage-log)
+15. [Future Improvements](#future-improvements)
+16. [Screenshots](#screenshots)
+17. [Author Information](#author-information)
+18. [Project Structure](#project-structure)
+19. [License and Dataset Notice](#license-and-dataset-notice)
 
 ---
 
@@ -346,6 +348,59 @@ python scripts/verify_mcp_client.py --base-url http://127.0.0.1:8000
 
 ---
 
+## Demo Login & Testing
+
+### Shared Demo Credentials Policy
+
+No shared public demo username or password is hardcoded in this repository or seeded into the database. Private accounts and test credentials are never exposed in documentation.
+
+### How Evaluators Can Test the Application
+
+All orders, tracking transitions, and cancellations are **simulated** (no real restaurant orders or payments occur). Evaluators can test Twiggy Genie in two ways:
+
+#### Option 1 — Register a New Account in the Web UI
+
+1. Open `/signup` on the running application (local `http://localhost:5173/signup` or the deployed URL).
+2. Create an account using the registration form:
+   - **Email** (valid unique email address) and **Password** (minimum `8` characters)
+   - **Name** (optional) and **Delivery Address** (optional)
+   - **City** (`Bengaluru`, `Mumbai`, `Delhi`, `Hyderabad`, `Chennai`, or `Pune`)
+   - **Diet** (`veg`, `nonveg`, `jain`, or `eggetarian`)
+   - **Allergens** (optional multi-select: `peanut`, `tree_nut`, `dairy`, `gluten`, `soy`, `egg`, `shellfish`)
+   - **Default Budget** (optional positive integer in INR)
+3. Sign in anytime at `/login` using the email and password you registered.
+4. Once inside `/app`, test natural-language discovery, menu browsing, cart management, budget optimization, comparison, order preview, human-approved simulated order placement, tracking, and cancellation.
+
+#### Option 2 — Create an Isolated Evaluation Token (API & MCP)
+
+Competition evaluators and automated MCP clients do not need an existing account. Send a `POST` request to `/api/eval/token` to create a fresh isolated user with exact dietary, allergen, city, and budget rules:
+
+```bash
+curl -X POST http://localhost:8000/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Hyderabad","budget":500}'
+```
+
+The endpoint returns:
+
+```json
+{
+  "token": "<generated_bearer_token>"
+}
+```
+
+Use `Authorization: Bearer <generated_bearer_token>` against protected REST endpoints (`/api/profile`, `/api/cart`, `/api/orders`, `/api/chat`, etc.) and the authenticated Streamable HTTP MCP endpoint (`/mcp`). Replace `http://localhost:8000` with the deployed base URL when testing remotely.
+
+#### Choosing an AI Mode While Testing
+
+Inside **Genie AI Connect** in the left sidebar of `/app`, authenticated users can switch between:
+
+- **Default AI Mode** — uses server-configured `GEMINI_API_KEY` → `GROQ_API_KEY` → `OPENROUTER_API_KEY` fallback.
+- **Demo Mode** — deterministic `DemoLLMProvider` requiring **no external API keys**, still executing real `/mcp` tools, live database queries, guardrails, and human approval gates.
+- **BYOK Mode** — lets evaluators supply their own Gemini, Groq, or OpenRouter API key temporarily in encrypted process-local server memory (default `60`-minute TTL; cleared on disconnect, logout, or restart).
+
+---
+
 ## Environment Variables (.env)
 
 Copy [`.env.example`](./.env.example) to `.env` in the project root. Never commit `.env` or hardcode secrets. All variable names below match [`.env.example`](./.env.example) and [`backend/app/config.py`](./backend/app/config.py):
@@ -414,11 +469,12 @@ Copy [`.env.example`](./.env.example) to `.env` in the project root. Never commi
 
 ## Demo Link
 
+Twiggy Genie is **publicly deployed on Vercel Production** (all orders, payments, tracking, and cancellations are simulated).
+
 | Environment | URL | Status & Access Notes |
 | --- | --- | --- |
-| **GitHub Repository** | https://github.com/peralamanaswi/twiggy-genie | Public (`main` branch, commit `07b3e2c`; latest 4 Preview fixes pending push) |
-| **Vercel Preview** | `https://twiggy-genie-jr4yvkb01-peralamanaswis-projects.vercel.app` | **Deployed & verified, NOT publicly open** — Vercel Deployment Protection (`vercel_authentication`) is enabled, so unauthenticated requests receive HTTP `302` redirecting to Vercel Login. Accessible to authorized Vercel team members or via `vercel curl`. |
-| **Production (Public)** |https://twiggy-genie-rouge-six.vercel.app/ | **Not yet promoted.** Configure Production env vars and disable Vercel Auth on Production before sharing publicly with evaluators. |
+| **GitHub Repository** | https://github.com/peralamanaswi/twiggy-genie | Public (`main` branch, deployed commit `b032f8cbd4e91513469f9f59e5b8a9ba5b87454b`) |
+| **Production (Public)** | https://twiggy-genie-rouge-six.vercel.app | **Publicly deployed & verified on Vercel** (deployment `dpl_4GaN7tG1HTf1971EDnv1MMsgH1FC`, secondary alias: https://twiggy-genie-peralamanaswis-projects.vercel.app). No Vercel login required for `/`, `/login`, `/signup`, `/app`, `/health`, `/health/db`, `/api/eval/token`, or `/mcp`. |
 
 ---
 
@@ -485,6 +541,52 @@ Recorded locally on **December 27, 2026** against unmodified `twiggy_genie_v1/in
 | **Vercel Deployment Protection** | Diagnosed `401`/`302` blocks on both external probes and internal `/mcp` self-calls; resolved automated verification via `vercel curl` and same-deployment `VERCEL_AUTOMATION_BYPASS_SECRET` forwarding (keeping protection enabled until Production approval). |
 | **Environment variable security** | Configured `.gitignore`/`.vercelignore` to exclude `.env*` (keeping `.env.example` tracked), redacted secrets in telemetry logs, added regex credential blocking in Genie Memory, and verified zero `.env` value leaks across full Git history. |
 | **Dataset redistribution restrictions** | Excluded `twiggy_genie_v1/` from the public GitHub repo (no explicit redistribution license), preserved the local dataset untouched, updated README instructions, and updated `test_official_dataset_intact` to `pytest.skip` cleanly on fresh clones. |
+
+---
+
+## AI Usage Log
+
+This section transparently documents how AI models and AI-assisted development tools are used in Twiggy Genie, and clearly separates probabilistic AI assistance from deterministic application logic.
+
+### 1. Runtime AI Providers (Live Application)
+
+All runtime providers share one canonical `LLMProvider` interface (`backend/app/llm/base.py`), the same MCP tools, and the same backend safety guardrails through `FallbackLLMRouter` (`backend/app/llm/router.py`):
+
+| Priority | Provider | SDK / Integration | Default Model (`config.py`) | Runtime Role |
+| --- | --- | --- | --- | --- |
+| **1 (Primary)** | **Google Gemini** | `google-genai` (`2.2.0`) | `gemini-3.5-flash-lite` | Primary conversational reasoning, intent extraction, tool selection, and response generation |
+| **2 (Secondary Fallback)** | **Groq** | `groq` (`0.37.1`) | `openai/gpt-oss-120b` | Automatic failover on Gemini rate limits (`429`), timeouts, network errors, or provider outages |
+| **3 (Tertiary Fallback)** | **OpenRouter** | OpenAI-compatible REST/SSE (`httpx`) | `nvidia/nemotron-3.5-lightning:free` | Final fallback provider if both Gemini and Groq are unavailable |
+| **Optional Local Mode** | **`DemoLLMProvider`** | Deterministic local adapter (`backend/app/llm/demo.py`) | Deterministic (non-LLM) | Keyless demonstration mode (`GENIE_MODE=demo`) executing real `/mcp` tools and DB checks without external LLM API calls |
+
+Users can also connect their own Gemini, Groq, or OpenRouter key through **Genie AI Connect (BYOK)** using encrypted ephemeral in-memory storage (never persisted to PostgreSQL, `.env`, browser storage, or logs).
+
+Telemetry logs record provider name, model ID, fallback reason, latency, token usage, and cost when known (`null` / `N/A` when pricing is unpinned) with credential redaction enabled (`backend/app/llm/telemetry.py`).
+
+### 2. AI-Assisted Development Tools
+
+- **Google Antigravity:** Used as the AI-assisted development environment for codebase exploration, incremental implementation, automated test execution, security/config auditing, documentation updates, and deployment verification.
+- **ChatGPT:** Used for architectural brainstorming, requirements refinement, documentation structure, and review assistance during development.
+
+All generated suggestions, configurations, and documentation edits were reviewed against the actual repository, official dataset specifications, and live runtime behavior before being accepted.
+
+### 3. MCP Integration, Agent Orchestration & Human Verification
+
+- **MCP integration:** Exposes Twiggy Genie's food commerce tools through the official Python MCP SDK (`mcp`) over authenticated stateless Streamable HTTP at `/mcp` (`8` mandatory tools + `3` optional cart tools). User identity is derived exclusively from the verified Bearer JWT — no tool accepts a client-provided `user_id`.
+- **Single-orchestrator execution:** **Genie Autopilot** (`backend/app/agent/orchestrator.py`) opens one authenticated `/mcp` session per turn, enforces bounded tool execution (`MAX_TOOL_STEPS=6`, duplicate-call loop detection, `MAX_TURN_SECONDS=90`), and preserves full conversation history and tool results across provider fallbacks.
+- **Human-in-the-loop verification:**
+  - *At runtime:* The LLM can **never** directly execute `place_order` or `cancel_order`; both are intercepted into server-side `pending_approvals` requiring explicit user approval via the trusted UI/API. Orders above **₹2,000** require an additional explicit confirmation (`confirm_high_value=true`).
+  - *During development:* Automated `pytest` suites, `scripts/eval_intents.py` (40/40 official live intents), `scripts/security_audit.py` (11/11 security controls), secret scanning, and explicit user review gates were required before committing, pushing, or deploying.
+
+### 4. AI Assistance vs. Deterministic Application Logic
+
+| Layer | Handled by LLM (Probabilistic) | Enforced by Application Code (Deterministic) |
+| --- | --- | --- |
+| **Understanding & UX** | Natural-language intent recognition, clarifying questions, phrasing explanations | Input schema validation (Pydantic), strict route/auth checks, SSE event framing |
+| **Discovery & Ranking** | Choosing search filters and summarizing options | Exact SQL filtering, dataset ETA formula, untrusted `description` stripping, documented comparison & optimizer weights |
+| **Safety & Guardrails** | Disclosing missing ingredient/cross-contact data in replies | **Genie Shield**: diet (`veg`, `nonveg`, `egg`, `jain_friendly`), normalized allergen exclusions, closed-restaurant blocking (`409`), explicit budget checks (`422`) |
+| **Cart & Orders** | Suggesting swaps and calling `preview_order` when ready | Live DB prices, single-restaurant rule, cart-version binding, persistent `idempotency_records`, atomic order transactions, restart-safe status simulator |
+| **Auth, Approval & Fallback** | Never involved in credential or approval verification | SHA-256 + bcrypt hashing, HS256 JWT validation, PostgreSQL RLS (`15` tables), Fernet-encrypted confirmations, `> ₹2,000` gate, `GuardrailRejectionError` (never switches providers to bypass safety) |
 
 ---
 
